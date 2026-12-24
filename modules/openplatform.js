@@ -51,18 +51,19 @@ Data.auth = function($) {
 	var tmp = m[0].substring(6).split('~');
 	var token = tmp[0];
 	var sign = tmp[1];
+
+	// The signature is checked in every request, also when the session is in memory
+	var checksum = a.replace('~' + sign, '').md5(CONF.op_reqtoken);
+	if (checksum !== sign) {
+		$.invalid();
+		return;
+	}
+
 	var session = Data.sessions[token];
 
 	if (session) {
 		Data.onread && Data.onread(session);
 		$.success(session);
-		return;
-	}
-
-	var checksum = a.replace('~' + sign, '').md5(CONF.op_reqtoken);
-
-	if (checksum !== sign) {
-		$.invalid();
 		return;
 	}
 
